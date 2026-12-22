@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="沉淀池泥位短期预测系统设计与实现 —— 北京交通大学本科毕业设计项目主页。基于公开泥位时序数据，比较 Persistence、DLinear 与轻量 PatchTST，并给出预测区间与可靠性提示。">
+  <meta name="keywords" content="沉淀池, 泥位预测, 污泥界面, 时间序列预测, PatchTST, DLinear, 预测区间, 毕业设计">
+  <title>沉淀池泥位短期预测系统设计与实现 | 包哲 · 北京交通大学</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<nav class="navbar" aria-label="页面导航">
+  <div class="nav-inner">
+    <a class="nav-icon" href="https://github.com/Bz0106" title="个人主页" aria-label="个人主页">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z"/></svg>
+    </a>
+    <a class="nav-link" href="#abstract">摘要</a>
+    <a class="nav-link" href="#method">方法</a>
+    <a class="nav-link" href="#data">数据</a>
+    <a class="nav-link" href="#progress">进展</a>
+    <a class="nav-link" href="#references">参考文献</a>
+    <a class="nav-link nav-cta" href="https://github.com/Bz0106" target="_blank" rel="noopener">我的主页 ↗</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <p class="eyebrow">本科毕业设计（论文） · 北京交通大学</p>
+    <h1 class="publication-title">沉淀池泥位短期预测系统<br>设计与实现</h1>
+    <p class="publication-subtitle">Short-Term Forecasting of Sludge Blanket Height for Secondary Clarifiers</p>
+
+    <div class="authors">
+      <span class="author"><a href="https://github.com/Bz0106" target="_blank" rel="noopener">包哲</a></span>
+    </div>
+    <div class="affiliation">北京交通大学 · 电子信息工程学院 · 通信工程</div>
+
+    <div class="publication-links">
+      <a class="btn btn-dark" href="https://github.com/Bz0106" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2a7 7 0 0 1 6.3 4h-2.4a10.8 10.8 0 0 0-1.6-2.7A7 7 0 0 1 12 5zM5.7 9h2.4c.4-1 1-1.9 1.6-2.7A7 7 0 0 0 5.7 9zM5 12c0-.3 0-.7.1-1h2.7a15 15 0 0 0 0 2H5.1c-.1-.3-.1-.7-.1-1zm2.9 3h2.8a10.8 10.8 0 0 1-1.6 2.7A7 7 0 0 1 7.9 15zm3.1 3.8c-.6-.7-1.2-1.6-1.6-2.8h3.2c-.4 1.2-1 2.1-1.6 2.8zm2 0c.6-.7 1.2-1.6 1.6-2.8h1.8A7 7 0 0 1 13 18.8zM15.7 15h-2.4a15 15 0 0 0 0-2h2.4a15 15 0 0 1 0 2zm.7-4h-2.8c.4-1.2 1-2.1 1.6-2.8A7 7 0 0 1 16.4 11zm-4.4 0c.4-1.2 1-2.1 1.6-2.8.6.7 1.2 1.6 1.6 2.8h-3.2z"/></svg>
+        个人主页
+      </a>
+      <a class="btn btn-dark" href="./taskbook.docx">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v15H6zm8 1.5V8h4.5zM8 12h8v1.6H8zm0 3.4h8V17H8z"/></svg>
+        任务书
+      </a>
+      <a class="btn btn-dark" href="https://doi.org/10.3390/w17060793" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2c-1.9 0-3.3 1.5-3.3 3.5 0 1.6.8 2.9 1.6 3.8C8 10.4 5.5 12.3 5.5 15.3 5.5 19 8.4 22 12 22s6.5-3 6.5-6.7c0-3-2.5-4.9-4.8-6 .8-.9 1.6-2.2 1.6-3.8C15.3 3.5 13.9 2 12 2zm0 2c.8 0 1.3.7 1.3 1.5S12.8 7 12 7s-1.3-.7-1.3-1.5S11.2 4 12 4z"/></svg>
+        数据集
+      </a>
+      <a class="btn btn-light" href="https://github.com/Bz0106" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</header>
+
+<section class="teaser">
+  <div class="container">
+    <img class="teaser-img" src="./teaser.svg" alt="任务示意图：根据历史泥位预测未来 10 到 60 分钟的泥位，并给出逐渐变宽的预测区间">
+    <p class="caption"><strong>任务示意图（非实验结果）。</strong>根据历史泥位与工艺变量预测未来 10–60 分钟的泥位，并给出预测区间；预测越远，区间越宽。</p>
+  </div>
+</section>
+
+<main>
+
+<section class="section" id="abstract">
+  <div class="container narrow">
+    <h2 class="title">摘要</h2>
+    <div class="content abstract-text">
+      <p>沉淀池泥位（Sludge Blanket Height, SBH）是反映污泥沉积状态与沉淀池运行工况的重要工艺参数。泥位过高会影响出水水质，过低则可能造成排泥过度。传统运行主要依赖固定阈值与人工经验，难以提前掌握泥位的短期变化趋势。</p>
+      <p>本课题基于公开的真实泥位时序数据，研究面向小样本工业场景的短期泥位预测方法：在统一的时间切分与评价口径下，比较 <strong>Persistence</strong>、<strong>DLinear</strong> 与<strong>轻量 PatchTST</strong> 等不同复杂度的预测模型，开展单变量/多变量特征消融与分工况误差分析；进一步构造预测区间、评价其覆盖率与宽度，并设计低可信预测提示规则，最终开发可本地运行的 Web 原型，为沉淀池运行监测与辅助排泥管理提供参考。</p>
+    </div>
+
+    <div class="rq-grid">
+      <div class="rq-card">
+        <span class="rq-no">RQ1</span>
+        <h3>谁预测得更准？</h3>
+        <p>在同一数据切分与指标下，公平比较状态空间、线性与轻量深度学习模型的预测性能。</p>
+      </div>
+      <div class="rq-card">
+        <span class="rq-no">RQ2</span>
+        <h3>工艺变量有用吗？</h3>
+        <p>只用历史泥位，与加入进水流量、运行因子、污泥回流流量相比，误差如何变化？哪些工况容易失效？</p>
+      </div>
+      <div class="rq-card">
+        <span class="rq-no">RQ3</span>
+        <h3>预测可信吗？</h3>
+        <p>如何构造并评价预测区间，在数据缺失、工况变化时给出清晰的可靠性提示？</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="method">
+  <div class="container">
+    <h2 class="title">研究内容与技术路线</h2>
+    <p class="section-lead">从数据审计出发，到模型比较、误差分析、预测区间，最后落到一个可演示的网页原型。</p>
+
+    <ol class="pipeline">
+      <li class="step">
+        <span class="step-no">01</span>
+        <h3>数据审计</h3>
+        <p>检查时间戳、采样间隔、缺失与异常值；重采样为等间隔序列；按时间顺序划分训练 / 验证 / 校准 / 测试集，归一化参数仅由训练集计算。</p>
+        <div class="tags"><span class="tag">重采样</span><span class="tag">时间切分</span><span class="tag">数据字典</span></div>
+      </li>
+      <li class="step">
+        <span class="step-no">02</span>
+        <h3>模型比较</h3>
+        <p>在统一输入窗口、统一接口下实现三类模型，预测未来 1–6 步（10–60 分钟）泥位；所有模型只使用截至预测时刻的历史数据。</p>
+        <div class="tags"><span class="tag">Persistence</span><span class="tag">DLinear</span><span class="tag">PatchTST</span></div>
+      </li>
+      <li class="step">
+        <span class="step-no">03</span>
+        <h3>评价与消融</h3>
+        <p>用 MAE、RMSE 评价精度；比较“仅泥位”与“泥位 + 工艺变量”的差异；分析进水流量骤变、泥位快速升降两类工况下的误差。</p>
+        <div class="tags"><span class="tag">MAE / RMSE</span><span class="tag">特征消融</span><span class="tag">分工况误差</span></div>
+      </li>
+      <li class="step">
+        <span class="step-no">04</span>
+        <h3>可靠性评价与系统</h3>
+        <p>构造预测区间并报告覆盖率、宽度与 Winkler 得分；用缺失与扰动压力测试设计“低可信”提示；开发本地可运行的 Web 原型。</p>
+        <div class="tags"><span class="tag">PICP / MPIW</span><span class="tag">压力测试</span><span class="tag">Web 原型</span></div>
+      </li>
+    </ol>
+
+    <h3 class="subtitle is-4">对比模型</h3>
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead>
+          <tr><th>模型</th><th>角色</th><th>为什么选它</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Persistence</strong></td><td>朴素基线</td>
+            <td>把当前泥位直接当作预测值。任何模型都必须先超过它，否则说明没有学到东西。</td>
+          </tr>
+          <tr>
+            <td><strong>DLinear</strong></td><td>强线性基线</td>
+            <td>把序列分解为趋势与余项后做线性映射。已有研究指出它在多个基准上不弱于 Transformer，用来检验“复杂模型是否值得”。</td>
+          </tr>
+          <tr>
+            <td><strong>轻量 PatchTST</strong></td><td>主模型</td>
+            <td>把序列切成子序列片段（patch）作为输入，采用通道独立结构，计算量小、可在 CPU 上训练。</td>
+          </tr>
+          <tr>
+            <td><strong>Kalman / EKF</strong></td><td>选做对照</td>
+            <td>状态空间方法，与数据来源论文的方法一致；在时间允许时加入作为扩展实验。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note">
+      <h4>评价指标与可靠性</h4>
+      <p>精度用 <strong>MAE</strong>（平均绝对误差）与 <strong>RMSE</strong>（均方根误差）；不用 MAPE 作主指标，因为泥位可能接近零。预测可靠性用<strong>预测区间</strong>表达：不只给一个预测值，还给出一个范围。评价区间时同时看 <strong>PICP</strong>（真实值落在区间内的比例，希望接近名义覆盖率）、<strong>MPIW</strong>（平均区间宽度，越窄越好）与 <strong>Winkler 得分</strong>（同时惩罚漏覆盖与过宽的区间）。区间方法选用分位数回归或 split conformal prediction 中的一种，并说明在时间相关与分布漂移下只报告经验覆盖率。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="data">
+  <div class="container">
+    <h2 class="title">数据集</h2>
+    <p class="section-lead">公开的真实泥位时序数据，来自厄瓜多尔 Ucubamba Guangarcucho 污水处理厂二沉池。</p>
+    <div class="data-grid">
+      <div class="stat"><span class="stat-num">4,450</span><span class="stat-label">条记录</span></div>
+      <div class="stat"><span class="stat-num">31</span><span class="stat-label">天</span></div>
+      <div class="stat"><span class="stat-num">10</span><span class="stat-label">分钟 / 标称采样间隔</span></div>
+      <div class="stat"><span class="stat-num">5</span><span class="stat-label">个字段</span></div>
+    </div>
+    <div class="table-wrap">
+      <table class="model-table">
+        <thead><tr><th>字段</th><th>含义</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>t</code></td><td>时间索引</td><td>单位为小时（并非日期时间）</td></tr>
+          <tr><td><code>Sbh</code></td><td>泥位 / 污泥层高度</td><td>预测目标，单位米（m）</td></tr>
+          <tr><td><code>Qf</code></td><td>进水流量</td><td>工艺输入</td></tr>
+          <tr><td><code>Sf</code></td><td>运行因子</td><td>反映运行条件变化的工艺输入</td></tr>
+          <tr><td><code>Qr</code></td><td>污泥回流流量</td><td>工艺输入</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">数据核查：无缺失值、无重复时间戳；存在 37 处时间间隔不齐（最长约 28 分钟），需先重采样为 10 分钟等间隔序列。数据中不含悬浮物浓度、加药量、浊度或排泥事件字段。原始数据与说明见来源论文：<a href="https://doi.org/10.3390/w17060793" target="_blank" rel="noopener">Inca-Balseca et al., Water 2025, 17(6): 793</a>。</p>
+  </div>
+</section>
+
+<section class="section section-soft" id="progress">
+  <div class="container">
+    <h2 class="title">项目进展</h2>
+    <div class="progress-grid">
+      <div class="progress-col">
+        <h3>已完成的准备</h3>
+        <ul class="check-list">
+          <li>完成选题与任务书，并经指导教师评议收敛为三条研究问题</li>
+          <li>获取公开泥位数据集并完成初步字段核查</li>
+          <li>整理 19 篇参考文献，覆盖泥位建模、时序预测与预测区间</li>
+        </ul>
+      </div>
+      <div class="progress-col">
+        <h3>后续安排</h3>
+        <ol class="plan-list">
+          <li><strong>数据审计</strong>：重采样、时间切分、Persistence 基线</li>
+          <li><strong>模型复现</strong>：DLinear 与轻量 PatchTST，统一评价脚本</li>
+          <li><strong>误差与可靠性</strong>：特征消融、分工况误差、预测区间与压力测试</li>
+          <li><strong>系统与论文</strong>：Web 原型、结果整理与论文撰写</li>
+        </ol>
+      </div>
+    </div>
+    <p class="muted small center">实验结果将在完成后更新到本页；当前页面仅展示研究计划与数据概况，不包含任何实验结果。</p>
+  </div>
+</section>
+
+<section class="section" id="references">
+  <div class="container narrow">
+    <h2 class="title">参考文献</h2>
+    <ol class="ref-list">
+      <li>INCA-BALSECA C L, SALAZAR C, RODRÍGUEZ J, et al. Stochastic State-Space Modeling for Sludge Concentration Height at the Ucubamba Guangarcucho Wastewater Treatment Plant[J]. <em>Water</em>, 2025, 17(6): 793.</li>
+      <li>VETTER P B, STENTOFT P A, MUNK-NIELSEN T, et al. Toward smart wastewater treatment plants: a novel data-driven sludge blanket model based on stochastic differential equations[J]. <em>Water Science &amp; Technology</em>, 2024, 90(5): 1397-1415.</li>
+      <li>陈汪洋, 张孝洪, 柳景青, 等. 基于混合模型的平流沉淀池泥位时空分布预测[J]. 净水技术, 2025, 44(8): 69-77.</li>
+      <li>高梦泽, 郁达伟, 郑利兵, 等. 基于多头自注意力机制模型的再生水厂泥线预测[J]. 哈尔滨工业大学学报, 2026, 58(6): 90-100.</li>
+      <li>NIE Y, NGUYEN N H, SINTHONG P, et al. A Time Series is Worth 64 Words: Long-term Forecasting with Transformers[C]//ICLR. 2023.</li>
+      <li>ZENG A, CHEN M, ZHANG L, et al. Are Transformers Effective for Time Series Forecasting?[C]//AAAI. 2023.</li>
+      <li>LIM B, ZOHREN S. Time-series forecasting with deep learning: a survey[J]. <em>Philosophical Transactions of the Royal Society A</em>, 2021, 379(2194): 20200209.</li>
+      <li>BARBER R F, CANDÈS E J, RAMDAS A, et al. Conformal prediction beyond exchangeability[J]. <em>The Annals of Statistics</em>, 2023, 51(2): 816-845.</li>
+      <li>KOENKER R, BASSETT G. Regression Quantiles[J]. <em>Econometrica</em>, 1978, 46(1): 33-50.</li>
+    </ol>
+    <p class="muted small">完整参考文献共 19 条，见<a href="./taskbook.docx">任务书</a>。</p>
+  </div>
+</section>
+
+<section class="section section-soft" id="bibtex">
+  <div class="container narrow">
+    <h2 class="title">BibTeX</h2>
+    <pre class="bibtex"><code>@misc{bao2027sludge,
+  author       = {包哲},
+  title        = {沉淀池泥位短期预测系统设计与实现},
+  year         = {2027},
+  howpublished = {北京交通大学本科毕业设计（论文）},
+  note         = {北京交通大学电子信息工程学院}
+}</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container narrow">
+    <p>本页面参考并改写了 <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies 项目主页模板</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。</p>
+    <p class="muted small">© 2026 包哲 · 北京交通大学电子信息工程学院 · 通信工程</p>
+  </div>
+</footer>
+
+</body>
+</html>
